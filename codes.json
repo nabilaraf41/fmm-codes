@@ -60,13 +60,21 @@
    "first_seen": "2026-11-26",
    "code": "FOOTBALLFEAST",
    "reward": "1× Draft voucher & 100 RUPs",
-   "date": "26th November"
+   "date": "26th November",
+   "expired_on": "2026-12-01"
   },
   "FRIDAYFRENZY": {
    "first_seen": "2026-11-27",
    "code": "FRIDAYFRENZY",
    "reward": "118-120 OVR Rivals Pack",
-   "date": "27th November"
+   "date": "27th November",
+   "expired_on": "2026-12-01"
+  },
+  "PENTACAMPEAO": {
+   "first_seen": "2026-12-01",
+   "code": "PENTACAMPEAO",
+   "reward": "119-120 OVR Brazil Player Pack",
+   "date": "1st December"
   }
  }
 }
