@@ -81,7 +81,8 @@
    "first_seen": "2026-12-02",
    "code": "CYBERSHARDS",
    "reward": "300 Shards",
-   "date": "1st December"
+   "date": "1st December",
+   "expired_on": "2026-12-07"
   },
   "HYYW": {
    "first_seen": "2026-12-06",
@@ -124,6 +125,24 @@
    "code": "ETC8N2CGDBQC6V4Z",
    "reward": "118-121 Rivals Player Item",
    "date": "6th December"
+  },
+  "DCJC": {
+   "first_seen": "2026-12-07",
+   "code": "DCJC",
+   "reward": "118-121 Rivals Player Item",
+   "date": "7th December"
+  },
+  "9NUH": {
+   "first_seen": "2026-12-07",
+   "code": "9NUH",
+   "reward": "118-121 Rivals Player Item",
+   "date": "7th December"
+  },
+  "9LGV": {
+   "first_seen": "2026-12-07",
+   "code": "9LGV",
+   "reward": "118-121 Rivals Player Item",
+   "date": "7th December"
   }
  }
 }
