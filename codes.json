@@ -123,7 +123,8 @@
    "first_seen": "2026-12-06",
    "code": "CM385J8H7RWP42C9",
    "reward": "118-121 Rivals Player Item",
-   "date": "6th December"
+   "date": "6th December",
+   "expired_on": "2026-12-09"
   },
   "ETC8N2CGDBQC6V4Z": {
    "first_seen": "2026-12-06",
@@ -136,19 +137,22 @@
    "first_seen": "2026-12-07",
    "code": "DCJC",
    "reward": "118-121 Rivals Player Item",
-   "date": "7th December"
+   "date": "7th December",
+   "expired_on": "2026-12-09"
   },
   "9NUH": {
    "first_seen": "2026-12-07",
    "code": "9NUH",
    "reward": "118-121 Rivals Player Item",
-   "date": "7th December"
+   "date": "7th December",
+   "expired_on": "2026-12-09"
   },
   "9LGV": {
    "first_seen": "2026-12-07",
    "code": "9LGV",
    "reward": "118-121 Rivals Player Item",
-   "date": "7th December"
+   "date": "7th December",
+   "expired_on": "2026-12-09"
   },
   "BUTENOR": {
    "first_seen": "2026-12-08",
