@@ -158,7 +158,8 @@
    "first_seen": "2026-12-08",
    "code": "BUTENOR",
    "reward": "119-120 OVR France Player Pack",
-   "date": "8th December"
+   "date": "8th December",
+   "expired_on": "2026-12-15"
   },
   "SNOWBALLFIGHT": {
    "first_seen": "2026-12-12",
