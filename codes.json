@@ -165,19 +165,28 @@
    "first_seen": "2026-12-12",
    "code": "SNOWBALLFIGHT",
    "reward": "118-120 OVR Rivals Pack",
-   "date": "12th December"
+   "date": "12th December",
+   "expired_on": "2026-12-19"
   },
   "ELMINUTO116": {
    "first_seen": "2026-12-16",
    "code": "ELMINUTO116",
    "reward": "119-120 OVR Player Pack",
-   "date": "16th December"
+   "date": "16th December",
+   "expired_on": "2026-12-19"
   },
   "WINTERWONDERFUL": {
    "first_seen": "2026-12-16",
    "code": "WINTERWONDERFUL",
    "reward": "Draft Voucher & 100 Rankup Tokens",
-   "date": "15th December"
+   "date": "15th December",
+   "expired_on": "2026-12-19"
+  },
+  "CHILLMATCH": {
+   "first_seen": "2026-12-19",
+   "code": "CHILLMATCH",
+   "reward": "300 Shards",
+   "date": "19th December"
   }
  }
 }
