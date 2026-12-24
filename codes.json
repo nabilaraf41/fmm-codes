@@ -186,7 +186,14 @@
    "first_seen": "2026-12-19",
    "code": "CHILLMATCH",
    "reward": "300 Shards",
-   "date": "19th December"
+   "date": "19th December",
+   "expired_on": "2026-12-24"
+  },
+  "WINTERBREAK": {
+   "first_seen": "2026-12-24",
+   "code": "WINTERBREAK",
+   "reward": "Draft Voucher",
+   "date": "24th December"
   }
  }
 }
