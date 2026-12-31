@@ -206,6 +206,12 @@
    "code": "FOOTBALLDAY",
    "reward": "300 Star Shards",
    "date": "26th December"
+  },
+  "FOOTBALLDROP": {
+   "first_seen": "2026-12-31",
+   "code": "FOOTBALLDROP",
+   "reward": "1x Draft Voucher",
+   "date": "31st December"
   }
  }
 }
