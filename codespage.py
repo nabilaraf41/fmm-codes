@@ -10,6 +10,7 @@ LINKS = {  # menu sections; an empty url hides that button
                  ("Facebook Group", "https://www.facebook.com/groups/5916184738491385/")],
 }
 YOUTUBE = "https://www.youtube.com/@FC_FMM"
+TELEGRAM = "https://t.me/fcmobilemania"
 
 
 def latest(n=5, active=None):
@@ -85,6 +86,7 @@ button{{width:100%;padding:12px;border:0;border-radius:12px;background:var(--gre
 .codes{{border-color:var(--red);box-shadow:0 0 22px #e1062c44}}.codes .ic{{background:var(--red)}}
 .ig .ic{{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)}}.ig[open]{{border-color:#DD2A7B}}
 .fb .ic{{background:#1877F2}}.fb[open]{{border-color:#1877F2}}
+.tg .ic{{background:#229ED9}}.tg{{border-color:#229ed988}}
 .yt .ic{{background:#FF0000}}.yt{{border-color:#ff000066}}
 .in{{padding:0 14px 14px}}
 .btn{{display:block;text-align:center;color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:12px;margin-top:10px;font-size:16px;background:#1d1d27;border:1.5px solid #3a3a4a}}
@@ -102,6 +104,7 @@ h2{{font-size:15px;color:var(--mut);text-align:center;margin:26px 0 12px;letter-
 {cards}
 <div class="how"><b>How to redeem:</b> copy a green code, open redeem.fcm.ea.com, log in with your EA account,
 paste the code, then collect the reward from your FC Mobile inbox.</div></div></details>
+<a class="sec tg" href="{TELEGRAM}" target="_blank" rel="noopener"><span class="ic">✈️</span>Telegram: codes first<span class="n">➜</span></a>
 <details class="sec ig"><summary><span class="ic">📸</span>Instagram</summary><div class="in">{links("Instagram")}</div></details>
 <details class="sec fb"><summary><span class="ic">👍</span>Facebook</summary><div class="in">{links("Facebook")}</div></details>
 <a class="sec yt" href="{YOUTUBE}" target="_blank" rel="noopener"><span class="ic">▶</span>YouTube<span class="n">➜</span></a>
