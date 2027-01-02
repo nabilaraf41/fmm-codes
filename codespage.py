@@ -4,21 +4,26 @@ from pathlib import Path
 
 STATE = Path(__file__).resolve().parent / "codes.json"
 REDEEM = "https://redeem.fcm.ea.com"
+SITE = "https://nabilaraf41.github.io/fmm-codes/"
+GUIDE = "https://www.instagram.com/reel/DNkK_7ET65b/"  # our own "How to redeem code in FC Mobile" Reel
+CHANNEL = "https://www.instagram.com/channel/AbbkN4AUe5QMeHYt/"
+IG = "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)"
 LINKS = [  # (name, small text, icon, icon colour, url)
     ("Telegram", "New codes first", "✈️", "#229ED9", "https://t.me/fcmobilemania"),
-    ("Instagram", "@fc_fmm", "📸", "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)", "https://www.instagram.com/fc_fmm/"),
-    ("Instagram chat", "Community channel", "💬", "linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)", "https://www.instagram.com/channel/AbbkN4AUe5QMeHYt/"),
+    ("Instagram", "@fc_fmm", "📸", IG, "https://www.instagram.com/fc_fmm/"),
     ("YouTube", "Daily Shorts", "▶", "#FF0000", "https://www.youtube.com/@FC_FMM"),
     ("Facebook Page", "FC Mobile Mania", "👍", "#1877F2", "https://www.facebook.com/61577183936749"),
     ("Facebook Group", "Join the players", "👥", "#1877F2", "https://www.facebook.com/groups/5916184738491385/"),
 ]
+ICONS = [("draft", "draft"), ("rank", "rankup"), ("gem", "gems"), ("coin", "coins"), ("fc point", "tokens"), ("token", "tokens"),
+         ("shard", "tokens"), ("pack", "pack"), ("player", "player"), ("ovr", "player")]  # reward word -> icons/<name>.webp
 
 
 def latest(n=5, active=None):
     """Live codes first (newest first), then the most recently expired ones; n in total."""
     seen = json.loads(STATE.read_text(encoding="utf-8")).get("seen", {}) if STATE.exists() else {}
     live = {c["code"] for c in (active or [])}
-    rows = [{**c, "live": c["code"] in live} for c in seen.values()]
+    rows = [{**c, "live": c["code"] in live} for c in seen.values() if len(c.get("reward", "")) > 2]  # no test codes ("x")
     rows.sort(key=lambda c: c.get("first_seen", ""), reverse=True)
     rows.sort(key=lambda c: c.get("expired_on") or "", reverse=True)
     rows.sort(key=lambda c: not c["live"])
@@ -33,69 +38,87 @@ def nice(d):
         return d or ""
 
 
-def page(rows, updated):
+def head(title, desc, path, h1, h1red, side="", extra=""):
     e = html.escape
-
-    def card(r):
-        if r["live"]:
-            date, end = f"Added {nice(r.get('first_seen'))}", f"""<button onclick="cp(this,'{e(r['code'])}')">Copy</button>"""
-        else:
-            date = f"Expired {nice(r['expired_on'])}" if r.get("expired_on") else f"Added {nice(r.get('first_seen'))}"
-            end = '<span class="tag">Expired</span>'
-        return f"""
-  <div class="code {'live' if r['live'] else 'dead'}"><div class="txt"><div class="name">{e(r['code'])}</div>
-    <div class="reward">{e(r.get('reward', ''))}</div><div class="date">{e(date)}</div></div>{end}</div>"""
-    live = sum(r["live"] for r in rows)
-    cards = "".join(card(r) for r in rows) or '<p class="none">No codes right now. Follow FMM, we post every new code first.</p>'
-    links = "".join(f"""
-  <a class="link" href="{u}" target="_blank" rel="noopener"><span class="ic" style="background:{c}">{i}</span><span><b>{e(n)}</b><small>{e(t)}</small></span></a>"""
-                    for n, t, i, c, u in LINKS)
+    url = SITE + path
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FC Mobile Codes | FMM</title>
-<meta name="description" content="Latest FC Mobile redeem codes and rewards, updated every hour by FC Mobile Mania (FMM).">
-<meta property="og:title" content="FC Mobile Codes by FMM"><meta property="og:image" content="https://nabilaraf41.github.io/fmm-codes/logo.jpg">
-<link rel="icon" href="logo.jpg">
-<style>
-:root{{--red:#E1062C;--mut:#a9a9b6;--green:#00C853;--card:#121217;--line:#26262f}}
-*{{box-sizing:border-box}}
-body{{margin:0;color:#fff;background:#08080a;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}}
-.wrap{{max-width:820px;margin:0 auto;padding:16px 14px 28px}}
-header{{display:flex;align-items:center;gap:12px;margin-bottom:14px}}
-.logo{{width:52px;height:52px;border-radius:50%;border:2px solid var(--red);flex:none}}
-h1{{font-size:20px;line-height:1.2;margin:0;font-weight:800}}h1 span{{color:#ff3355}}
-.sub{{color:var(--mut);font-size:12px;margin-top:2px}}
-.bar{{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}}
-h2{{font-size:15px;margin:0;font-weight:700}}h2 span{{color:var(--green);font-weight:600;font-size:13px;margin-left:6px}}
-.redeem{{background:var(--red);color:#fff;text-decoration:none;font-weight:700;padding:10px 14px;border-radius:9px;font-size:13px;white-space:nowrap}}
-.grid{{display:grid;grid-template-columns:1fr;gap:8px}}
-.code{{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:10px;padding:10px 12px}}
-.dead{{border-left-color:var(--red)}}
-.txt{{flex:1;min-width:0}}
-.name{{font-size:16px;font-weight:800;letter-spacing:.4px;overflow-wrap:anywhere}}
-.dead .name{{color:var(--mut);text-decoration:line-through}}
-.reward{{font-size:13px;color:#dcdce4}}.date{{font-size:12px;color:var(--mut)}}.dead .reward{{color:var(--mut)}}
-button{{min-width:76px;min-height:40px;border:0;border-radius:9px;background:var(--green);color:#002b12;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}}
-.tag{{color:#ff7b90;font-size:12px;font-weight:600}}
-.how{{color:var(--mut);font-size:13px;margin:12px 0 22px}}.how b{{color:#fff}}
-.links{{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}}
-.link{{display:flex;align-items:center;gap:9px;min-height:50px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);color:#fff;text-decoration:none;min-width:0}}
-.link b{{display:block;font-size:13px;line-height:1.25}}.link small{{color:var(--mut);font-size:12px}}
-.ic{{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:15px;flex:none}}
-a:hover,button:hover{{filter:brightness(1.15)}}:focus-visible{{outline:2px solid #fff;outline-offset:2px}}
-.none{{color:var(--mut)}}footer{{color:#8a8a99;font-size:12px;margin-top:20px}}
-@media(min-width:640px){{.wrap{{padding-top:28px}}.grid{{grid-template-columns:1fr 1fr}}.links{{grid-template-columns:repeat(3,1fr)}}}}
-</style></head><body><div class="wrap">
-<header><img class="logo" src="logo.jpg" alt="FMM logo"><div><h1>FC MOBILE <span>CODES</span></h1>
-<div class="sub">FC Mobile Mania (FMM) · updated {e(updated)} BD time</div></div></header>
-<div class="bar"><h2>Redeem codes<span>{live} live</span></h2><a class="redeem" href="{REDEEM}" target="_blank" rel="noopener">Redeem on EA ➜</a></div>
-<div class="grid">{cards}
-</div>
-<p class="how"><b>How to redeem:</b> copy a code, open redeem.fcm.ea.com, log in with your EA account, paste the code, then collect the reward from your FC Mobile inbox.</p>
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="website"><meta property="og:url" content="{url}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
+<meta property="og:image" content="{SITE}preview.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="logo.jpg"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#08080a">
+<link rel="stylesheet" href="style.css">{extra}
+</head><body><div class="wrap">
+<header><img class="logo" src="logo.jpg" alt="FMM logo" width="52" height="52"><div><h1>{h1} <span>{h1red}</span></h1>
+<div class="sub">FC Mobile Mania (FMM){'' if path else '<span id="chk"></span>'}</div></div>{side}</header>"""
+
+
+def foot():
+    links = "".join(f"""
+  <a class="link" href="{u}" target="_blank" rel="noopener"><span class="ic" style="background:{c}">{i}</span><span><b>{html.escape(n)}</b><small>{html.escape(t)}</small></span></a>"""
+                    for n, t, i, c, u in LINKS)
+    return f"""
 <h2>Follow FMM</h2>
 <div class="links">{links}
 </div>
-<footer>Not affiliated with EA. Codes are checked every hour.</footer>
+<footer>Not affiliated with EA.<span id="vis"></span></footer>
 </div>
-<script>function cp(b,c){{navigator.clipboard&&navigator.clipboard.writeText(c);b.textContent='Copied ✓';setTimeout(()=>b.textContent='Copy',1500)}}</script>
-</body></html>"""
+<script src="site.js"></script>
+</body></html>
+"""
+
+
+def step(n, text, art):
+    return f"""<div class="step"><svg viewBox="0 0 160 100" aria-hidden="true"><rect width="160" height="100" fill="#1c1c25"/>{art}</svg><b>{n}.</b> {text}</div>"""
+
+
+def page(rows):
+    e = html.escape
+
+    def card(r):
+        code, live = e(r["code"]), r["live"]
+        icon = next((i for w, i in ICONS if w in r.get("reward", "").lower()), "pack")
+        if live:
+            date, end = f"Added {nice(r.get('first_seen'))}", f"""<button class="copy" onclick="cp(this,'{code}')">Copy<small>+ open EA</small></button>"""
+            used = f"""<label class="used"><input type="checkbox" data-code="{code}"> I used this</label>"""
+        else:
+            date = f"Expired {nice(r['expired_on'])}" if r.get("expired_on") else f"Added {nice(r.get('first_seen'))}"
+            end, used = '<span class="tag">Expired</span>', ""
+        new = f"""<span class="new" data-at="{e(r['seen_at'])}">NEW</span>""" if live and r.get("seen_at") else ""
+        return f"""
+  <div class="code {'live' if live else 'dead'}"><img class="ico" src="icons/{icon}.webp" alt="" width="40" height="40"><div class="txt"><div class="name">{code}{new}</div>
+    <div class="reward">{e(r.get('reward', ''))}</div><div class="date">{e(date)}</div>{used}</div>{end}</div>"""
+    live = sum(r["live"] for r in rows)
+    cards = "".join(card(r) for r in rows) or '<p class="none">No codes right now. Follow FMM, we post every new code first.</p>'
+    faq = [("How do I redeem a code in FC Mobile?", "Copy the code, open redeem.fcm.ea.com, log in with the EA account linked to your game, paste the code and press Redeem. The reward arrives in your in-game mailbox."),
+           ("Why is my FC Mobile code not working?", "The code may be expired, already used on your account, typed wrong, or your game may not be linked to the EA account you logged in with."),
+           ("How often are the codes checked?", "The list is checked automatically all day, and expired codes are marked in red.")]
+    ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
+    box = '<rect x="%d" y="%d" width="%d" height="%d" rx="5" fill="%s"/>'
+    txt = '<text x="%d" y="%d" fill="%s" font-size="%d" font-weight="700" text-anchor="middle" font-family="sans-serif">%s</text>'
+    steps = "".join([
+        step(1, "Tap <b>Copy</b> next to a code. EA's page opens by itself.", box % (18, 34, 78, 32, "#2b2b38") + txt % (57, 55, "#fff", 12, "CODE") + box % (102, 34, 42, 32, "#00C853") + txt % (123, 54, "#002b12", 11, "Copy")),
+        step(2, "Log in with the <b>same EA account</b> that is linked in your game.", box % (30, 20, 100, 18, "#2b2b38") + txt % (80, 33, "#a9a9b6", 9, "Email") + box % (30, 43, 100, 18, "#2b2b38") + txt % (80, 56, "#a9a9b6", 9, "Password") + box % (30, 67, 100, 18, "#E1062C") + txt % (80, 80, "#fff", 10, "Log in")),
+        step(3, "Paste the code and press <b>Redeem</b>.", box % (24, 26, 112, 22, "#fff") + txt % (80, 41, "#111", 12, "CODE") + box % (44, 56, 72, 22, "#E1062C") + txt % (80, 71, "#fff", 11, "REDEEM")),
+        step(4, "Open FC Mobile and collect the reward from your <b>mailbox</b>.", '<path d="M45 32h70v42H45z" fill="#2b2b38"/><path d="M45 32l35 25 35-25" fill="none" stroke="#fff" stroke-width="3"/><circle cx="115" cy="32" r="10" fill="#E1062C"/>' + txt % (115, 36, "#fff", 12, "1"))])
+    return head("FC Mobile Codes (Working Redeem Codes Today) | FMM",
+                "Working FC Mobile redeem codes and rewards, checked all day by FC Mobile Mania (FMM). Copy a code, redeem it on EA, see which ones expired.",
+                "", "FC MOBILE", "CODES", extra=f'<script type="application/ld+json">{ld}</script>') + f"""
+<div class="bar"><h2>Redeem codes<span>{live} live</span></h2><a class="redeem" href="{REDEEM}" target="_blank" rel="noopener">Redeem on EA ➜</a></div>
+<div class="grid">{cards}
+</div>
+<a class="big" href="{CHANNEL}" target="_blank" rel="noopener">📸 Join our Instagram channel</a>
+<a class="big cards" href="cards.html">⚽ Players and Cards ➜</a>
+<div class="share" aria-label="Share this page"><a href="https://wa.me/?text=Working%20FC%20Mobile%20codes%3A%20{SITE}" target="_blank" rel="noopener">WhatsApp</a><a href="https://t.me/share/url?url={SITE}&amp;text=Working%20FC%20Mobile%20codes" target="_blank" rel="noopener">Telegram</a><a id="msgr" href="fb-messenger://share?link={SITE}">Messenger</a><button onclick="share(this)">Share</button></div>
+<h2>Help</h2>
+<details><summary>How to redeem a code, step by step</summary><div class="steps">{steps}</div></details>
+<details><summary>Code not working?</summary><ul>
+<li><b>Expired:</b> codes only work for a few days. The red ones are over.</li>
+<li><b>Already used:</b> most codes work once per account.</li>
+<li><b>Wrong account:</b> log in on EA with the account that is linked in your game. No linked account? Link one in the game settings first.</li>
+<li><b>Typing mistake:</b> use the Copy button, no spaces before or after.</li>
+<li><b>No reward yet:</b> restart the game and check your mailbox.</li>
+<li>Still stuck? <a href="{GUIDE}" target="_blank" rel="noopener">Watch our video guide on Instagram</a>.</li></ul></details>""" + foot()

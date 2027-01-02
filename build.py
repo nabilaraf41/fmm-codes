@@ -31,15 +31,20 @@ if __name__ == "__main__":
     act = active()
     live = {c["code"] for c in act}
     for c in act:
-        st["seen"].setdefault(c["code"], {"first_seen": now.date().isoformat(), **c}).pop("expired_on", None)
+        st["seen"].setdefault(c["code"], {"first_seen": now.date().isoformat(), "seen_at": now.isoformat(timespec="minutes"), **c}).pop("expired_on", None)
     for code, c in st["seen"].items():  # first run it drops off the site's active list = its expiry date
         if code not in live:
             c.setdefault("expired_on", now.date().isoformat())
     STATE.write_text(json.dumps(st, indent=1, ensure_ascii=False), encoding="utf-8")
     codespage.STATE = STATE
-    old = (HERE / "index.html").read_text(encoding="utf-8") if (HERE / "index.html").exists() else ""
-    new = codespage.page(codespage.latest(5, act), now.strftime("%d %b %Y, %H:%M"))
-    body = lambda t: t.split("updated ", 1)[-1].split("</div>", 1)[-1]
-    if body(old) != body(new):  # only rewrite when the codes changed (no hourly empty commits)
-        (HERE / "index.html").write_text(new, encoding="utf-8")
+    write = lambda name, text: (HERE / name).write_text(text, encoding="utf-8", newline="\n")
+    write("index.html", codespage.page(codespage.latest(5, act)))
     print("active:", [c["code"] for c in act])
+    try:  # the codes page must never wait for, or break on, the cards page
+        import cardspage
+        write("cards.html", cardspage.page(now))
+    except Exception as ex:
+        print(f"::warning::cards page kept as it was: {type(ex).__name__}: {ex}")
+    day = now.date().isoformat()
+    write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+          + "".join(f"<url><loc>{codespage.SITE}{p}</loc><lastmod>{day}</lastmod></url>" for p in ("", "cards.html")) + "</urlset>\n")
