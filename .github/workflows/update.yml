@@ -2,14 +2,19 @@ name: Update codes
 on:
   schedule: [{cron: "7,22,37,52 * * * *"}]  # GitHub skips many scheduled runs, so ask 4 times an hour
   workflow_dispatch:
+    inputs: {wait: {description: "minutes to wait first (the chain uses 40)", default: "0"}}
 permissions:
   contents: write
+  actions: write
 concurrency: {group: update, cancel-in-progress: false}
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
+      - if: inputs.wait > 0   # the chain: wait, check, start the next one (GitHub's own timer ran only every ~6 h)
+        run: sleep $(( WAIT * 60 ))
+        env: {WAIT: "${{ inputs.wait }}"}
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4   # card data + review engine, kept fresh by the FMM cloud
         with: {repository: nabilaraf41/fmm-automation, path: _fmm, sparse-checkout: "content\nfmm\nassets/fonts"}
@@ -20,3 +25,6 @@ jobs:
       - run: |
           git config user.name "fmm-bot"; git config user.email "fmm-bot@users.noreply.github.com"
           git add -A; git diff --cached --quiet || (git commit -q -m "Update codes" && git push)
+      - if: always() && !cancelled()
+        run: gh workflow run update.yml -R "$GITHUB_REPOSITORY" -f wait=40
+        env: {GH_TOKEN: "${{ github.token }}"}
