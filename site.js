@@ -37,7 +37,7 @@ if (chk) fetch('https://api.github.com/repos/nabilaraf41/fmm-codes/actions/workf
 const today = new Date().toDateString(), hit = location.hostname.endsWith('github.io') && store.get('visit') !== today;
 fetch('https://abacus.jasoncameron.dev/' + (hit ? 'hit' : 'get') + '/fmm-codes/visits').then(r => r.ok ? r.json() : Promise.reject()).then(j => {
   if (hit) store.set('visit', today);
-  document.getElementById('vis').textContent = ' ' + j.value.toLocaleString('en') + ' visits';
+  document.getElementById('vis').textContent = ' Visits: ' + j.value.toLocaleString('en');
 }).catch(() => {});
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
