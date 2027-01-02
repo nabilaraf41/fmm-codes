@@ -38,7 +38,13 @@ if __name__ == "__main__":
     STATE.write_text(json.dumps(st, indent=1, ensure_ascii=False), encoding="utf-8")
     codespage.STATE = STATE
     write = lambda name, text: (HERE / name).write_text(text, encoding="utf-8", newline="\n")
-    write("index.html", codespage.page(codespage.latest(5, act)))
+    english = codespage.page(codespage.latest(5, act))
+    try:
+        import languages
+        for name, text in languages.pages(english).items():
+            write(name, text)
+    except Exception as ex:  # a translation problem must never stop new codes
+        write("index.html", english); print(f"::warning::languages kept as they were: {type(ex).__name__}: {ex}")
     print("active:", [c["code"] for c in act])
     try:  # the codes page must never wait for, or break on, the cards page
         import cardspage
@@ -47,4 +53,4 @@ if __name__ == "__main__":
         print(f"::warning::cards page kept as it was: {type(ex).__name__}: {ex}")
     day = now.date().isoformat()
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-          + "".join(f"<url><loc>{codespage.SITE}{p}</loc><lastmod>{day}</lastmod></url>" for p in ("", "cards.html")) + "</urlset>\n")
+          + "".join(f"<url><loc>{codespage.SITE}{p}</loc><lastmod>{day}</lastmod></url>" for p in ("", "cards.html", "play.html", "guide.html", "bn.html", "hi.html", "pt.html", "id.html")) + "</urlset>\n")

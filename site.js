@@ -40,4 +40,18 @@ fetch('https://abacus.jasoncameron.dev/' + (hit ? 'hit' : 'get') + '/fmm-codes/v
   document.getElementById('vis').textContent = ' Visits: ' + j.value.toLocaleString('en');
 }).catch(() => {});
 
+// timers on the guide page. Daily reset = 01:00 UTC
+const rs = document.getElementById('reset');
+if (rs) {
+  const next = () => { const n = new Date(); n.setUTCHours(1, 0, 0, 0); if (n <= Date.now()) n.setUTCDate(n.getUTCDate() + 1); return n; };
+  document.getElementById('rl').textContent = '(' + next().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' your time)';
+  const tick = () => document.querySelectorAll('.timer').forEach(t => {
+    const s = Math.floor(((t === rs ? next() : new Date(t.dataset.until)) - Date.now()) / 1000);
+    if (s < 0) { t.remove(); return; }
+    const d = Math.floor(s / 86400), p = n => String(n).padStart(2, '0');
+    t.querySelector('b').textContent = (d ? d + 'd ' : '') + p(Math.floor(s / 3600) % 24) + ':' + p(Math.floor(s / 60) % 60) + ':' + p(s % 60);
+  });
+  tick(); setInterval(tick, 1000);
+}
+
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

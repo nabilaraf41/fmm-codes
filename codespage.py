@@ -38,6 +38,18 @@ def nice(d):
         return d or ""
 
 
+NAV = [("", "Codes"), ("cards.html", "Cards"), ("play.html", "Play"), ("guide.html", "Guide")]
+
+
+def content(name):
+    """A data file of the FMM repo, or {} when it is not there (the codes page must always build)."""
+    import os
+    try:
+        return json.loads((Path(os.environ.get("FMM_DIR", Path(__file__).resolve().parent / "_fmm")) / "content" / name).read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 def head(title, desc, path, h1, h1red, side="", extra=""):
     e = html.escape
     url = SITE + path
@@ -52,12 +64,15 @@ def head(title, desc, path, h1, h1red, side="", extra=""):
 <link rel="stylesheet" href="style.css">{extra}
 </head><body><div class="wrap">
 <header><img class="logo" src="logo.jpg" alt="FMM logo" width="52" height="52"><div><h1>{h1} <span>{h1red}</span></h1>
-<div class="sub">FC Mobile Mania (FMM){'' if path else '<span id="chk"></span>'}</div></div>{side}</header>"""
+<div class="sub">FC Mobile Mania (FMM){'' if path else '<span id="chk"></span>'}</div></div>{side}</header>
+<nav>{"".join(f'<a href="{u or "./"}"{' aria-current="page"' if u == path else ""}>{n}</a>' for u, n in NAV)}</nav>"""
 
 
 def foot():
+    fans = content("social.json").get("followers", {})
+    count = lambda n: f" · {fans[n.lower().split()[0]]:,} followers" if n in ("Instagram", "YouTube", "Facebook Page") and fans.get(n.lower().split()[0]) else ""
     links = "".join(f"""
-  <a class="link" href="{u}" target="_blank" rel="noopener"><span class="ic" style="background:{c}">{i}</span><span><b>{html.escape(n)}</b><small>{html.escape(t)}</small></span></a>"""
+  <a class="link" href="{u}" target="_blank" rel="noopener"><span class="ic" style="background:{c}">{i}</span><span><b>{html.escape(n)}</b><small>{html.escape(t)}{count(n)}</small></span></a>"""
                     for n, t, i, c, u in LINKS)
     return f"""
 <h2>Follow FMM</h2>
@@ -68,6 +83,29 @@ def foot():
 <script src="site.js"></script>
 </body></html>
 """
+
+
+def posts():
+    """Latest Short + latest Instagram posts, as picture links (the pictures are YouTube's own thumbnails)."""
+    log, ig = content("posted.json") or [], content("social.json").get("instagram", [])
+    pair = {str(x["instagram"]): x["youtube"] for x in log if x.get("instagram") and x.get("youtube")}
+    yt = next((x for x in reversed(log) if x.get("youtube") and "trial" not in x.get("type", "")), None)
+    e, out = html.escape, []
+    pic = lambda v: f"https://i.ytimg.com/vi/{v}/mqdefault.jpg"
+    if yt:
+        out.append(("▶ Newest Short", yt["caption"].split("\n")[0], f"https://www.youtube.com/shorts/{yt['youtube']}", pic(yt["youtube"])))
+    for m in ig:
+        if len(out) == 4:
+            break
+        v = pair.get(str(m["id"]))
+        if v and (not yt or v != yt["youtube"]):
+            out.append(("📸 Instagram", m["text"], m["url"], pic(v)))
+    return "<h2>Newest posts</h2><div class='posts'>" + "".join(
+        f'<a href="{e(u)}" target="_blank" rel="noopener"><img src="{i}" alt="" width="160" height="90" loading="lazy"><small>{k}</small><b>{e(t)}</b></a>' for k, t, u, i in out) + "</div>" if out else ""
+
+
+PARTNERS = ["eafc_jacobek08", "__elite.fcm__", "elite_fc.02", "theeliteelastico", "goat_editv", "dfx_eafc"]  # accepted 100+ of our collab posts
+DM = "https://ig.me/m/fc_fmm"
 
 
 def step(n, text, art):
@@ -121,4 +159,8 @@ def page(rows):
 <li><b>Wrong account:</b> log in on EA with the account that is linked in your game. No linked account? Link one in the game settings first.</li>
 <li><b>Typing mistake:</b> use the Copy button, no spaces before or after.</li>
 <li><b>No reward yet:</b> restart the game and check your mailbox.</li>
-<li>Still stuck? <a href="{GUIDE}" target="_blank" rel="noopener">Watch our video guide on Instagram</a>.</li></ul></details>""" + foot()
+<li>Still stuck? <a href="{GUIDE}" target="_blank" rel="noopener">Watch our video guide on Instagram</a>.</li></ul></details>
+{posts()}
+<h2>Partners</h2>
+<details><summary>Creators we post with</summary><div class="chips pad">{"".join(f'<a class="chip" href="https://www.instagram.com/{u}/" target="_blank" rel="noopener">@{u}</a>' for u in PARTNERS)}</div></details>
+<details><summary>Work with FMM</summary><p class="how pad">Creator? We can post together on Instagram and YouTube. Shop or brand? We can show you to FC Mobile players. <a href="{DM}" target="_blank" rel="noopener">Message us on Instagram</a>.</p></details>""" + foot()

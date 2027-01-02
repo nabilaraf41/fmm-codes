@@ -103,7 +103,13 @@ def page(now):
     top = one_per_player(sorted((c for c in cards if c["pos"] != "GK"), key=lambda c: (-c["face"][stat], -c["ovr"])), 10)
     pool = one_per_player(cards, 60)
     day = pool[now.toordinal() * 7 % len(pool)]
-    shown = new + cheap + [c for b in best.values() for c in b] + top + [day]
+    from morepages import pool as best_pool
+    games = best_pool(cards)
+    # hidden gem = better key stats than the average card ONE OVR higher in the same position
+    avg = lambda p, o: (lambda r: sum(r) / len(r) if r else 1e9)([x["rank"] for x in cards if x["pos"] == p and x["ovr"] == o])
+    gems = one_per_player(sorted((c for c in cards if c["ovr"] <= cards[0]["ovr"] - 2 and c["rank"] > avg(c["pos"], c["ovr"] + 1)),
+                                 key=lambda c: avg(c["pos"], c["ovr"] + 1) - c["rank"]), 6)
+    shown = games + gems + new + cheap + [c for b in best.values() for c in b] + top + [day]
     thumbs(shown)
     pics = {c["id"]: c.get("img") for c in shown}
     for c in shown:
@@ -122,15 +128,19 @@ def page(now):
     chips = "".join(f'<button class="chip" aria-pressed="{"true" if p == "ST" else "false"}" onclick="pos(this,\'{p}\')">{p}</button>' for p in POS)
     rows = "".join(f'<li><span>{e(c["name"])} <small>{c["ovr"]} {c["pos"]}</small></span><b>{c["face"][stat]}</b></li>' for c in top)
     (HERE / "cards.json").write_text(json.dumps(
-        [[f'{key(c["name"], 0, 0)[0].title()} {c["ovr"]} {c["pos"]}', c["name"], c["pos"] == "GK", [v for _, v in stats(c)], c["shards"]] for c in cards],
+        [[f'{key(c["name"], 0, 0)[0].title()} {c["ovr"]} {c["pos"]}', c["name"], c["pos"] == "GK", [v for _, v in stats(c)], c["shards"], c["pos"], c["ovr"], c["id"] if c.get("img") else ""] for c in cards],
         ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     checked = dt.datetime.fromisoformat(load("shard_prices.json")["saved"]).strftime("%d %b")
+    import morepages
+    for name, make in (("play.html", morepages.play), ("guide.html", morepages.guide)):
+        (HERE / name).write_text(make(now, cards), encoding="utf-8", newline="\n")
     return head("FC Mobile Players and Cards: New, Cheap and Best Cards | FMM",
                 "New FC Mobile cards, cheap Star Shard cards, the best cards for every position, card compare and FMM reviews.",
-                "cards.html", "PLAYERS", "& CARDS", '<a class="back" href="./">← Codes</a>') + f"""
+                "cards.html", "PLAYERS", "& CARDS") + f"""
 <h2>Card of the day</h2>{rev(day, True)}
 <h2>New cards</h2>{tiles(new, lambda c: f'{c["ovr"]} {c["pos"]}')}
 <h2>Best cheap cards <small>under {CHEAP:,} Star Shards, prices from {checked}</small></h2>{tiles(cheap, lambda c: f'{c["ovr"]} {c["pos"]}<b class="sh">{c["shards"]:,}</b>')}
+<h2>Hidden gems <small>better key stats than most cards one OVR higher</small></h2>{tiles(gems, lambda c: f'{c["ovr"]} {c["pos"]}' + (f'<b class="sh">{c["shards"]:,}</b>' if c["shards"] else ""))}
 <h2>Best cards by position</h2><div class="chips">{chips}</div>{pages}
 <h2>Top 10 this week: {title}</h2><ol class="top">{rows}</ol>
 <h2>Compare two cards</h2>
